@@ -1,0 +1,25 @@
+#Python
+__pycache__/
+*.py[cod]
+venv/
+.env
+
+#Frontend
+node_modules/
+dist/
+
+#Models and datasets
+*.pt
+*.pth
+*.safetensors
+*.bin
+data/raw/
+data/processed/
+
+#IDE
+.vscode/
+.idea/
+
+#Testing
+.pytest_cache/
+.coverage
