@@ -3,6 +3,7 @@ import uuid
 from pathlib import Path
 from fastapi import APIRouter, UploadFile, File, HTTPException
 from app.services.pdf_servie import extract_pdf_content
+from app.services.chunk_service import create_chunks
 
 router=APIRouter()
 
@@ -56,6 +57,15 @@ async def upload_research_paper(file:UploadFile=File(...)):
 
     document_id=str(uuid.uuid4())
 
+    chunks=create_chunks(
+        extracted_data=extracted_data,
+        document_id=document_id,
+        chunk_size=220,
+        overlap=40
+    )
+
+    extracted_data["chunks"]=chunks
+
     pdf_path=UPLOAD_DIR/f"{document_id}.pdf"
     json_path=PROCESSED_DIR/f"{document_id}.json"
 
@@ -86,5 +96,16 @@ async def upload_research_paper(file:UploadFile=File(...)):
         "author":extracted_data["author"],
         "page_count":extracted_data["page_count"],
         "total_characters":extracted_data["total_characters"],
-        "pages":page_previews
+        "pages":page_previews,
+
+        "chunk_count":len(chunks),
+        "chunk_previews":[
+            {
+                "chunk_id":chunk["chunk_id"],
+                "page_number":chunk["page_number"],
+                "word_count":chunk["word_count"],
+                "preview":chunk["text"][:200]
+            }
+            for chunk in chunks[:5]
+        ]
     }
